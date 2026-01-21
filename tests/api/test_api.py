@@ -138,3 +138,25 @@ def test_api_color_hue(tmp_path):
     pixel = result.convert("RGB").getpixel((50, 50))
     # After 120 degree shift, red should have shifted
     assert pixel != (255, 0, 0)  # Not pure red anymore
+
+
+def test_api_vectorize(tmp_path):
+    """API vectorizes image to SVG."""
+    # Create test image
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/vectorize",
+        files={"file": ("test.png", img_bytes, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/svg+xml"
+
+    # Verify SVG content
+    content = response.content.decode("utf-8")
+    assert "<svg" in content
+    assert "</svg>" in content
