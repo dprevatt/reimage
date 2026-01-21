@@ -100,3 +100,34 @@ def test_cli_vectorize(test_image, tmp_path):
     assert result.exit_code == 0
     assert output.exists()
     assert "<svg" in output.read_text()
+
+
+def test_cli_project_create(tmp_path, monkeypatch):
+    """CLI creates project."""
+    # Use tmp_path as base for projects
+    monkeypatch.setenv("REIMAGE_PROJECTS_DIR", str(tmp_path))
+
+    result = runner.invoke(app, [
+        "project", "create", "test-project",
+        "--base-path", str(tmp_path),
+    ])
+
+    assert result.exit_code == 0
+    assert (tmp_path / "test-project" / "project.json").exists()
+
+
+def test_cli_project_list(tmp_path, monkeypatch):
+    """CLI lists projects."""
+    from reimage.storage.project import Project
+
+    Project.create("project-1", base_path=tmp_path)
+    Project.create("project-2", base_path=tmp_path)
+
+    result = runner.invoke(app, [
+        "project", "list",
+        "--base-path", str(tmp_path),
+    ])
+
+    assert result.exit_code == 0
+    assert "project-1" in result.stdout
+    assert "project-2" in result.stdout

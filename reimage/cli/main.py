@@ -4,7 +4,7 @@ from pathlib import Path
 import typer
 
 from reimage import __version__
-from reimage.cli.commands import convert, bg, color
+from reimage.cli.commands import convert, bg, color, project
 from reimage.core.vectorize import vectorize_image
 
 app = typer.Typer(
@@ -17,6 +17,7 @@ app = typer.Typer(
 app.command()(convert.convert)
 app.add_typer(bg.app, name="bg")
 app.add_typer(color.app, name="color")
+app.add_typer(project.app, name="project")
 
 
 @app.command()
