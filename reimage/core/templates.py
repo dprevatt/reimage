@@ -248,3 +248,92 @@ class Template:
             output_width=output_width,
             output_height=output_height,
         )
+
+
+@dataclass
+class TemplateSummary:
+    """Summary info for a template (used in listings)."""
+    id: str
+    name: str
+    category: str
+    tags: List[str]
+
+
+class TemplateLibrary:
+    """Browse and search available templates."""
+
+    @staticmethod
+    def list_categories() -> List[str]:
+        """List all available template categories."""
+        templates_dir = _get_templates_dir()
+        manifest_path = templates_dir / "manifest.json"
+
+        if not manifest_path.exists():
+            return []
+
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+
+        categories = set()
+        for entry in manifest.get("templates", []):
+            categories.add(entry["category"])
+
+        return sorted(categories)
+
+    @staticmethod
+    def list_templates(category: Optional[str] = None) -> List[TemplateSummary]:
+        """List all templates, optionally filtered by category."""
+        templates_dir = _get_templates_dir()
+        manifest_path = templates_dir / "manifest.json"
+
+        if not manifest_path.exists():
+            return []
+
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+
+        results = []
+        for entry in manifest.get("templates", []):
+            if category and entry["category"] != category:
+                continue
+
+            # Load template to get full info
+            template_path = templates_dir / entry["file"]
+            with open(template_path) as f:
+                data = json.load(f)
+
+            results.append(TemplateSummary(
+                id=data["id"],
+                name=data["name"],
+                category=data["category"],
+                tags=data.get("tags", []),
+            ))
+
+        return results
+
+    @staticmethod
+    def search(query: str, tags: Optional[List[str]] = None) -> List[TemplateSummary]:
+        """Search templates by query string and optional tags."""
+        all_templates = TemplateLibrary.list_templates()
+        query_lower = query.lower()
+
+        results = []
+        for template in all_templates:
+            # Match against name, category, or tags
+            if (query_lower in template.name.lower() or
+                query_lower in template.category.lower() or
+                any(query_lower in tag.lower() for tag in template.tags)):
+
+                # If tags filter specified, check those too
+                if tags:
+                    if not any(t in template.tags for t in tags):
+                        continue
+
+                results.append(template)
+
+        return results
+
+    @staticmethod
+    def get(template_id: str) -> Template:
+        """Get a template by ID."""
+        return Template.load(template_id)

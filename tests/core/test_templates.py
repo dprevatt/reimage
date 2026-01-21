@@ -1,6 +1,6 @@
 """Tests for template system."""
 import pytest
-from reimage.core.templates import CanvasConfig, Layer, EditableProperty, Template
+from reimage.core.templates import CanvasConfig, Layer, EditableProperty, Template, TemplateLibrary, TemplateSummary
 
 
 def test_canvas_config_defaults():
@@ -138,3 +138,36 @@ def test_template_render_png_scaled():
     png_2x = template.render_png(scale=2.0)
     # 2x should be larger
     assert len(png_2x) > len(png_1x)
+
+
+# TemplateLibrary Tests
+
+def test_template_library_list_categories():
+    """Test listing template categories."""
+    categories = TemplateLibrary.list_categories()
+    assert "logos" in categories
+
+
+def test_template_library_list_templates():
+    """Test listing all templates."""
+    templates = TemplateLibrary.list_templates()
+    assert len(templates) >= 1
+    assert all(isinstance(t, TemplateSummary) for t in templates)
+
+
+def test_template_library_list_templates_by_category():
+    """Test listing templates filtered by category."""
+    templates = TemplateLibrary.list_templates(category="logos")
+    assert all(t.category == "logos" for t in templates)
+
+
+def test_template_library_search():
+    """Test searching templates."""
+    results = TemplateLibrary.search("minimal")
+    assert len(results) >= 1
+
+
+def test_template_library_get():
+    """Test getting a template by ID."""
+    template = TemplateLibrary.get("minimal-icon-text")
+    assert template.id == "minimal-icon-text"
