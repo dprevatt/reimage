@@ -153,4 +153,36 @@ export const vectorize = async (
   return response.data;
 };
 
+// Template types
+export interface TemplateSummary {
+  id: string;
+  name: string;
+  category: string;
+  tags: string[];
+}
+
+export interface TemplateListResponse {
+  templates: TemplateSummary[];
+}
+
+export interface CategoriesResponse {
+  categories: string[];
+}
+
+// Template API functions
+export async function listTemplates(category?: string): Promise<TemplateSummary[]> {
+  const params = category ? { category } : {};
+  const response = await api.get<TemplateListResponse>('/templates', { params });
+  return response.data.templates;
+}
+
+export async function listCategories(): Promise<string[]> {
+  const response = await api.get<CategoriesResponse>('/templates/categories');
+  return response.data.categories;
+}
+
+export function getTemplatePreviewUrl(templateId: string): string {
+  return `/api/templates/${templateId}/render`;
+}
+
 export default api;
