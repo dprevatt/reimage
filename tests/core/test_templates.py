@@ -1,6 +1,6 @@
 """Tests for template system."""
 import pytest
-from reimage.core.templates import CanvasConfig, Layer, EditableProperty
+from reimage.core.templates import CanvasConfig, Layer, EditableProperty, Template
 
 
 def test_canvas_config_defaults():
@@ -49,3 +49,54 @@ def test_editable_property_color():
     prop = EditableProperty(type="color", default="#3B82F6")
     assert prop.type == "color"
     assert prop.default == "#3B82F6"
+
+
+def test_template_load():
+    """Test loading a template from file."""
+    template = Template.load("minimal-icon-text")
+    assert template.id == "minimal-icon-text"
+    assert template.name == "Minimal Icon + Text"
+    assert template.category == "logos"
+    assert len(template.layers) == 2
+
+
+def test_template_load_not_found():
+    """Test loading non-existent template raises error."""
+    with pytest.raises(ValueError, match="Template not found"):
+        Template.load("nonexistent-template")
+
+
+def test_template_customize_content():
+    """Test customizing template content."""
+    template = Template.load("minimal-icon-text")
+    customized = template.customize({
+        "company-name": {"content": "MyBrand"}
+    })
+    # Original should be unchanged
+    assert template.layers[1].content == "Company"
+    # Customized should have new content
+    assert customized.layers[1].content == "MyBrand"
+
+
+def test_template_customize_style():
+    """Test customizing template style properties."""
+    template = Template.load("minimal-icon-text")
+    customized = template.customize({
+        "company-name": {"fill": "#FF0000", "fontSize": 36}
+    })
+    # Original style unchanged
+    assert template.layers[1].style["fill"] == "#1F2937"
+    assert template.layers[1].style["fontSize"] == 48
+    # Customized style updated
+    assert customized.layers[1].style["fill"] == "#FF0000"
+    assert customized.layers[1].style["fontSize"] == 36
+
+
+def test_template_customize_visibility():
+    """Test customizing layer visibility."""
+    template = Template.load("minimal-icon-text")
+    customized = template.customize({
+        "icon": {"visible": False}
+    })
+    assert template.layers[0].visible is True
+    assert customized.layers[0].visible is False

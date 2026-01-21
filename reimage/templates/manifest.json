@@ -1,0 +1,10 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "id": "minimal-icon-text",
+      "category": "logos",
+      "file": "logos/minimal-icon-text.json"
+    }
+  ]
+}

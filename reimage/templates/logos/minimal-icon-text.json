@@ -1,0 +1,42 @@
+{
+  "id": "minimal-icon-text",
+  "name": "Minimal Icon + Text",
+  "category": "logos",
+  "tags": ["minimal", "modern", "tech"],
+  "canvas": {
+    "width": 400,
+    "height": 200,
+    "background": "#ffffff"
+  },
+  "layers": [
+    {
+      "id": "icon",
+      "type": "svg",
+      "content": "<rect width=\"80\" height=\"80\" rx=\"16\" fill=\"currentColor\"/>",
+      "position": {"x": 40, "y": 60},
+      "size": {"width": 80, "height": 80},
+      "visible": true,
+      "editable": {
+        "fill": {"type": "color", "default": "#3B82F6"}
+      }
+    },
+    {
+      "id": "company-name",
+      "type": "text",
+      "content": "Company",
+      "position": {"x": 140, "y": 115},
+      "style": {
+        "fontFamily": "sans-serif",
+        "fontSize": 48,
+        "fontWeight": 700,
+        "fill": "#1F2937"
+      },
+      "visible": true,
+      "editable": {
+        "content": {"type": "text", "default": "Company"},
+        "fill": {"type": "color", "default": "#1F2937"},
+        "fontSize": {"type": "number", "default": 48, "min": 24, "max": 72}
+      }
+    }
+  ]
+}
