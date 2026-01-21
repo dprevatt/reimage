@@ -64,3 +64,29 @@ def test_api_remove_background(tmp_path):
     # Verify result has alpha channel
     result = Image.open(io.BytesIO(response.content))
     assert result.mode == "RGBA"
+
+
+def test_api_color_replace(tmp_path):
+    """API replaces color in image."""
+    # Create test image with red color
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/color/replace",
+        files={"file": ("test.png", img_bytes, "image/png")},
+        data={
+            "from_color": "#FF0000",
+            "to_color": "#0000FF",
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+
+    # Verify color was changed
+    result = Image.open(io.BytesIO(response.content))
+    pixel = result.getpixel((50, 50))
+    assert pixel[2] == 255  # Blue channel should be 255
