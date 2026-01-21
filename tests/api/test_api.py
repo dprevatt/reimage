@@ -201,3 +201,25 @@ def test_api_project_get(tmp_path):
     data = response.json()
     assert data["name"] == "my-project"
     assert "created_at" in data
+
+
+def test_api_project_upload_image(tmp_path):
+    """API uploads image to project."""
+    from reimage.storage.project import Project
+    Project.create("my-project", base_path=tmp_path)
+
+    # Create test image
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        f"/projects/my-project/images?base_path={tmp_path}",
+        files={"file": ("test.png", img_bytes, "image/png")},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "path" in data
+    assert Path(data["path"]).exists()
