@@ -63,3 +63,32 @@ def replace_color(
     result.save(output_path)
 
     return output_path
+
+
+def to_grayscale(input_path: Path, output_path: Path) -> Path:
+    """Convert image to grayscale.
+
+    Args:
+        input_path: Source image path
+        output_path: Destination path
+
+    Returns:
+        Path to output image
+    """
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+
+    img = Image.open(input_path)
+
+    # Convert to grayscale then back to RGB/RGBA to preserve format
+    gray = img.convert("L")
+
+    if img.mode == "RGBA":
+        # Preserve alpha channel
+        alpha = img.getchannel("A")
+        result = Image.merge("RGBA", (gray, gray, gray, alpha))
+    else:
+        result = Image.merge("RGB", (gray, gray, gray))
+
+    result.save(output_path)
+    return output_path

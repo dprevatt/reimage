@@ -2,7 +2,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from reimage.core.color import replace_color
+from reimage.core.color import replace_color, to_grayscale
 
 
 @pytest.fixture
@@ -52,3 +52,16 @@ def test_replace_color_with_tolerance(gradient_image_path, tmp_path):
     # Right side of gradient (255 red) should be blue now
     pixel = img.getpixel((99, 50))
     assert pixel[2] == 255  # B should be 255
+
+
+def test_to_grayscale(test_image_path, tmp_path):
+    """Convert image to grayscale."""
+    output = tmp_path / "output.png"
+
+    result = to_grayscale(test_image_path, output)
+
+    assert result.exists()
+    img = Image.open(result)
+    # Check that R, G, B are equal (grayscale)
+    pixel = img.getpixel((50, 50))
+    assert pixel[0] == pixel[1] == pixel[2]
