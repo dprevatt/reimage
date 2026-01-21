@@ -1,5 +1,9 @@
+from pathlib import Path
+import io
+
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from reimage.api.main import app
 
@@ -21,3 +25,21 @@ def test_api_version():
 
     assert response.status_code == 200
     assert "version" in response.json()
+
+
+def test_api_convert_image(tmp_path):
+    """API converts uploaded image."""
+    # Create test image
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/convert",
+        files={"file": ("test.png", img_bytes, "image/png")},
+        data={"format": "jpeg"},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/jpeg"
