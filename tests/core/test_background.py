@@ -29,3 +29,13 @@ def test_remove_background_returns_confidence(test_image_path, tmp_path):
 
     assert result.exists()
     assert 0.0 <= confidence <= 1.0
+
+
+def test_remove_background_with_model(test_image_path, tmp_path):
+    """Can specify which model to use."""
+    output = tmp_path / "output.png"
+
+    # u2net is the default, should work
+    result = remove_background(test_image_path, output, model="u2net")
+
+    assert result.exists()

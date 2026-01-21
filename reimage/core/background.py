@@ -6,9 +6,18 @@ from PIL import Image
 from rembg import remove, new_session
 
 
+SUPPORTED_MODELS = [
+    "u2net",
+    "u2netp",
+    "u2net_human_seg",
+    "isnet-general-use",
+]
+
+
 def remove_background(
     input_path: Path,
     output_path: Path,
+    model: str = "u2net",
     return_confidence: bool = False,
 ) -> Union[Path, Tuple[Path, float]]:
     """Remove background from an image.
@@ -16,6 +25,7 @@ def remove_background(
     Args:
         input_path: Source image path
         output_path: Destination path for result
+        model: Model to use (u2net, u2netp, u2net_human_seg, isnet-general-use)
         return_confidence: If True, also return confidence score
 
     Returns:
@@ -24,18 +34,18 @@ def remove_background(
     input_path = Path(input_path)
     output_path = Path(output_path)
 
+    if model not in SUPPORTED_MODELS:
+        raise ValueError(f"Unsupported model: {model}. Use one of: {SUPPORTED_MODELS}")
+
     img = Image.open(input_path)
-    result = remove(img)
+    session = new_session(model)
+    result = remove(img, session=session)
 
     result.save(output_path)
 
     if return_confidence:
-        # Estimate confidence based on alpha channel variance
-        # Higher variance = cleaner separation = higher confidence
         alpha = result.getchannel("A")
         histogram = alpha.histogram()
-
-        # Count pixels that are clearly foreground (>200) or background (<55)
         clear_pixels = sum(histogram[:55]) + sum(histogram[200:])
         total_pixels = sum(histogram)
         confidence = clear_pixels / total_pixels if total_pixels > 0 else 0.0
