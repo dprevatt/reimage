@@ -85,3 +85,18 @@ def test_cli_color_grayscale(test_image, tmp_path):
 
     assert result.exit_code == 0
     assert output.exists()
+
+
+def test_cli_vectorize(test_image, tmp_path):
+    """CLI vectorizes image to SVG."""
+    output = tmp_path / "output.svg"
+
+    result = runner.invoke(app, [
+        "vectorize",
+        str(test_image),
+        str(output),
+    ])
+
+    assert result.exit_code == 0
+    assert output.exists()
+    assert "<svg" in output.read_text()
