@@ -2,7 +2,7 @@ from pathlib import Path
 import pytest
 from PIL import Image
 
-from reimage.core.color import replace_color, to_grayscale
+from reimage.core.color import replace_color, to_grayscale, shift_hue
 
 
 @pytest.fixture
@@ -65,3 +65,17 @@ def test_to_grayscale(test_image_path, tmp_path):
     # Check that R, G, B are equal (grayscale)
     pixel = img.getpixel((50, 50))
     assert pixel[0] == pixel[1] == pixel[2]
+
+
+def test_shift_hue(test_image_path, tmp_path):
+    """Shift hue of image."""
+    output = tmp_path / "output.png"
+
+    # Shift hue by 120 degrees (red -> green)
+    result = shift_hue(test_image_path, output, degrees=120)
+
+    assert result.exists()
+    img = Image.open(result)
+    pixel = img.getpixel((50, 50))
+    # Red shifted by 120 degrees should be greenish
+    assert pixel[1] > pixel[0]  # G > R

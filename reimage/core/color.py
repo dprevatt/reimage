@@ -92,3 +92,44 @@ def to_grayscale(input_path: Path, output_path: Path) -> Path:
 
     result.save(output_path)
     return output_path
+
+
+def shift_hue(input_path: Path, output_path: Path, degrees: float) -> Path:
+    """Shift the hue of all colors in an image.
+
+    Args:
+        input_path: Source image path
+        output_path: Destination path
+        degrees: Hue shift in degrees (0-360)
+
+    Returns:
+        Path to output image
+    """
+    input_path = Path(input_path)
+    output_path = Path(output_path)
+
+    img = Image.open(input_path)
+
+    # Preserve alpha if present
+    alpha = None
+    if img.mode == "RGBA":
+        alpha = img.getchannel("A")
+        img = img.convert("RGB")
+
+    # Convert to HSV, shift hue, convert back
+    hsv = img.convert("HSV")
+    h, s, v = hsv.split()
+
+    # Shift hue (0-255 maps to 0-360 degrees)
+    shift = int((degrees / 360.0) * 255)
+    h_data = np.array(h)
+    h_data = (h_data.astype(int) + shift) % 256
+    h = Image.fromarray(h_data.astype(np.uint8))
+
+    result = Image.merge("HSV", (h, s, v)).convert("RGB")
+
+    if alpha is not None:
+        result = Image.merge("RGBA", (*result.split(), alpha))
+
+    result.save(output_path)
+    return output_path
