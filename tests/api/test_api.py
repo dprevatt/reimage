@@ -90,3 +90,27 @@ def test_api_color_replace(tmp_path):
     result = Image.open(io.BytesIO(response.content))
     pixel = result.getpixel((50, 50))
     assert pixel[2] == 255  # Blue channel should be 255
+
+
+def test_api_color_grayscale(tmp_path):
+    """API converts image to grayscale."""
+    # Create test image with color
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/color/grayscale",
+        files={"file": ("test.png", img_bytes, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+
+    # Verify image is grayscale (R == G == B for any pixel)
+    result = Image.open(io.BytesIO(response.content))
+    # Convert to RGB to check pixel values
+    result_rgb = result.convert("RGB")
+    pixel = result_rgb.getpixel((50, 50))
+    assert pixel[0] == pixel[1] == pixel[2]  # All channels equal in grayscale
