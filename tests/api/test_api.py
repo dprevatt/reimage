@@ -43,3 +43,24 @@ def test_api_convert_image(tmp_path):
 
     assert response.status_code == 200
     assert response.headers["content-type"] == "image/jpeg"
+
+
+def test_api_remove_background(tmp_path):
+    """API removes background from image."""
+    # Create test image
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/bg/remove",
+        files={"file": ("test.png", img_bytes, "image/png")},
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+
+    # Verify result has alpha channel
+    result = Image.open(io.BytesIO(response.content))
+    assert result.mode == "RGBA"

@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from reimage import __version__
-from reimage.api.routes import convert
+from reimage.api.routes import convert, background
 
 app = FastAPI(
     title="ReImage API",
@@ -22,6 +22,7 @@ app.add_middleware(
 
 # Include routes
 app.include_router(convert.router)
+app.include_router(background.router)
 
 
 @app.get("/health")
