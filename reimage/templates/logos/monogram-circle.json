@@ -1,0 +1,43 @@
+{
+  "id": "monogram-circle",
+  "name": "Monogram Circle",
+  "category": "logos",
+  "tags": ["monogram", "circle", "minimal", "initials"],
+  "canvas": {
+    "width": 200,
+    "height": 200,
+    "background": "#ffffff"
+  },
+  "layers": [
+    {
+      "id": "circle-bg",
+      "type": "svg",
+      "content": "<svg viewBox=\"0 0 100 100\"><circle cx=\"50\" cy=\"50\" r=\"48\" fill=\"#3B82F6\"/></svg>",
+      "position": { "x": 0, "y": 0 },
+      "size": { "width": 200, "height": 200 },
+      "visible": true,
+      "editable": {
+        "fill": { "type": "color", "default": "#3B82F6" }
+      }
+    },
+    {
+      "id": "monogram",
+      "type": "text",
+      "content": "AB",
+      "position": { "x": 100, "y": 115 },
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 64,
+        "fontWeight": 700,
+        "fill": "#ffffff",
+        "textAnchor": "middle"
+      },
+      "visible": true,
+      "editable": {
+        "content": { "type": "text" },
+        "fill": { "type": "color", "default": "#ffffff" },
+        "fontSize": { "type": "number", "min": 32, "max": 96 }
+      }
+    }
+  ]
+}

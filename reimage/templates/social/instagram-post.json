@@ -1,0 +1,62 @@
+{
+  "id": "instagram-post",
+  "name": "Instagram Post",
+  "category": "social",
+  "tags": ["instagram", "social", "square", "post"],
+  "canvas": {
+    "width": 1080,
+    "height": 1080,
+    "background": "#f3f4f6"
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "svg",
+      "content": "<svg viewBox=\"0 0 1080 1080\"><rect width=\"1080\" height=\"1080\" fill=\"#f3f4f6\"/></svg>",
+      "position": { "x": 0, "y": 0 },
+      "size": { "width": 1080, "height": 1080 },
+      "visible": true,
+      "editable": {
+        "fill": { "type": "color", "default": "#f3f4f6" }
+      }
+    },
+    {
+      "id": "headline",
+      "type": "text",
+      "content": "Your Headline Here",
+      "position": { "x": 540, "y": 480 },
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 72,
+        "fontWeight": 700,
+        "fill": "#1f2937",
+        "textAnchor": "middle"
+      },
+      "visible": true,
+      "editable": {
+        "content": { "type": "text" },
+        "fill": { "type": "color", "default": "#1f2937" },
+        "fontSize": { "type": "number", "min": 36, "max": 120 }
+      }
+    },
+    {
+      "id": "subtext",
+      "type": "text",
+      "content": "Add your message",
+      "position": { "x": 540, "y": 580 },
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 36,
+        "fontWeight": 400,
+        "fill": "#6b7280",
+        "textAnchor": "middle"
+      },
+      "visible": true,
+      "editable": {
+        "content": { "type": "text" },
+        "fill": { "type": "color", "default": "#6b7280" },
+        "fontSize": { "type": "number", "min": 24, "max": 72 }
+      }
+    }
+  ]
+}
