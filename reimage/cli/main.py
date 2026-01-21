@@ -2,7 +2,7 @@
 import typer
 
 from reimage import __version__
-from reimage.cli.commands import convert, bg
+from reimage.cli.commands import convert, bg, color
 
 app = typer.Typer(
     name="reimage",
@@ -13,6 +13,7 @@ app = typer.Typer(
 # Register commands
 app.command()(convert.convert)
 app.add_typer(bg.app, name="bg")
+app.add_typer(color.app, name="color")
 
 
 def version_callback(value: bool):

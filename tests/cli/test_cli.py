@@ -55,3 +55,33 @@ def test_cli_bg_remove(test_image, tmp_path):
     from PIL import Image
     img = Image.open(output)
     assert img.mode == "RGBA"
+
+
+def test_cli_color_replace(test_image, tmp_path):
+    """CLI replaces color."""
+    output = tmp_path / "output.png"
+
+    result = runner.invoke(app, [
+        "color", "replace",
+        str(test_image),
+        str(output),
+        "--from", "#FF0000",
+        "--to", "#0000FF",
+    ])
+
+    assert result.exit_code == 0
+    assert output.exists()
+
+
+def test_cli_color_grayscale(test_image, tmp_path):
+    """CLI converts to grayscale."""
+    output = tmp_path / "output.png"
+
+    result = runner.invoke(app, [
+        "color", "grayscale",
+        str(test_image),
+        str(output),
+    ])
+
+    assert result.exit_code == 0
+    assert output.exists()
