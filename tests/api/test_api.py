@@ -160,3 +160,44 @@ def test_api_vectorize(tmp_path):
     content = response.content.decode("utf-8")
     assert "<svg" in content
     assert "</svg>" in content
+
+
+def test_api_project_create(tmp_path):
+    """API creates project."""
+    response = client.post(
+        "/projects",
+        json={"name": "test-project", "base_path": str(tmp_path)},
+    )
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "test-project"
+    assert (tmp_path / "test-project" / "project.json").exists()
+
+
+def test_api_project_list(tmp_path):
+    """API lists projects."""
+    # Create some projects first
+    from reimage.storage.project import Project
+    Project.create("project-1", base_path=tmp_path)
+    Project.create("project-2", base_path=tmp_path)
+
+    response = client.get(f"/projects?base_path={tmp_path}")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert "project-1" in data["projects"]
+    assert "project-2" in data["projects"]
+
+
+def test_api_project_get(tmp_path):
+    """API gets project details."""
+    from reimage.storage.project import Project
+    Project.create("my-project", base_path=tmp_path)
+
+    response = client.get(f"/projects/my-project?base_path={tmp_path}")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert data["name"] == "my-project"
+    assert "created_at" in data

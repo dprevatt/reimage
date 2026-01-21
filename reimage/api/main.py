@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from reimage import __version__
-from reimage.api.routes import convert, background, color, vectorize
+from reimage.api.routes import convert, background, color, vectorize, projects
 
 app = FastAPI(
     title="ReImage API",
@@ -25,6 +25,7 @@ app.include_router(convert.router)
 app.include_router(background.router)
 app.include_router(color.router)
 app.include_router(vectorize.router)
+app.include_router(projects.router)
 
 
 @app.get("/health")
