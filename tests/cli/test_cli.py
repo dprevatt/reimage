@@ -37,3 +37,21 @@ def test_cli_convert(test_image, tmp_path):
 
     assert result.exit_code == 0
     assert output.exists()
+
+
+def test_cli_bg_remove(test_image, tmp_path):
+    """CLI removes background."""
+    output = tmp_path / "output.png"
+
+    result = runner.invoke(app, [
+        "bg", "remove",
+        str(test_image),
+        str(output),
+    ])
+
+    assert result.exit_code == 0
+    assert output.exists()
+
+    from PIL import Image
+    img = Image.open(output)
+    assert img.mode == "RGBA"
