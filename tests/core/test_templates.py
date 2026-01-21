@@ -100,3 +100,24 @@ def test_template_customize_visibility():
     })
     assert template.layers[0].visible is True
     assert customized.layers[0].visible is False
+
+
+def test_template_render_svg():
+    """Test rendering template to SVG string."""
+    template = Template.load("minimal-icon-text")
+    svg = template.render_svg()
+    assert svg.startswith("<?xml")
+    assert 'width="400"' in svg
+    assert 'height="200"' in svg
+    assert "Company" in svg
+
+
+def test_template_render_svg_customized():
+    """Test rendering customized template."""
+    template = Template.load("minimal-icon-text")
+    customized = template.customize({
+        "company-name": {"content": "MyBrand"}
+    })
+    svg = customized.render_svg()
+    assert "MyBrand" in svg
+    assert "Company" not in svg

@@ -142,3 +142,88 @@ class Template:
             canvas=self.canvas,
             layers=new_layers,
         )
+
+    def render_svg(self) -> str:
+        """Render the template to an SVG string."""
+        import svgwrite
+        from xml.etree import ElementTree as ET
+
+        # Register SVG namespace to avoid ns0 prefixes
+        SVG_NS = "http://www.w3.org/2000/svg"
+        ET.register_namespace("", SVG_NS)
+        ET.register_namespace("xlink", "http://www.w3.org/1999/xlink")
+        ET.register_namespace("ev", "http://www.w3.org/2001/xml-events")
+
+        dwg = svgwrite.Drawing(
+            size=(self.canvas.width, self.canvas.height),
+            viewBox=f"0 0 {self.canvas.width} {self.canvas.height}",
+        )
+
+        # Add background
+        if self.canvas.background != "transparent":
+            dwg.add(dwg.rect(
+                insert=(0, 0),
+                size=(self.canvas.width, self.canvas.height),
+                fill=self.canvas.background,
+            ))
+
+        # Collect SVG layers to inject later (svgwrite doesn't support raw SVG)
+        svg_layers = []
+
+        # Render layers
+        for layer in self.layers:
+            if not layer.visible:
+                continue
+
+            if layer.type == "svg":
+                # Wrap SVG content in a group with position
+                fill = "#000000"
+                if layer.editable and "fill" in layer.editable:
+                    fill = layer.editable["fill"].default
+
+                # Parse and add the SVG content with fill applied
+                svg_content = layer.content.replace("currentColor", fill)
+
+                # Store for later injection into the final XML
+                svg_layers.append({
+                    "position": layer.position,
+                    "content": svg_content,
+                })
+
+            elif layer.type == "text":
+                style = layer.style or {}
+                text = dwg.text(
+                    layer.content,
+                    insert=(layer.position["x"], layer.position["y"]),
+                    fill=style.get("fill", "#000000"),
+                    font_family=style.get("fontFamily", "sans-serif"),
+                    font_size=f"{style.get('fontSize', 16)}px",
+                    font_weight=style.get("fontWeight", 400),
+                )
+                dwg.add(text)
+
+        # Get the base SVG and inject raw SVG layers
+        root = ET.fromstring(dwg.tostring())
+
+        # Insert SVG layers after background rect (index 2, after defs and rect)
+        insert_index = 2
+        for svg_layer in svg_layers:
+            g = ET.Element(f"{{{SVG_NS}}}g", {
+                "transform": f"translate({svg_layer['position']['x']}, {svg_layer['position']['y']})"
+            })
+            # Add namespace to the raw SVG content for proper parsing
+            content = svg_layer["content"]
+            if "xmlns" not in content:
+                # Handle self-closing tags (/>) and regular tags (>)
+                if "/>" in content:
+                    content_with_ns = content.replace("/>", f' xmlns="{SVG_NS}"/>', 1)
+                else:
+                    content_with_ns = content.replace(">", f' xmlns="{SVG_NS}">', 1)
+            else:
+                content_with_ns = content
+            g.append(ET.fromstring(content_with_ns))
+            root.insert(insert_index, g)
+            insert_index += 1
+
+        # Return with XML declaration
+        return '<?xml version="1.0" encoding="utf-8" ?>\n' + ET.tostring(root, encoding="unicode")
