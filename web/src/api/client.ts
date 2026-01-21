@@ -185,4 +185,58 @@ export function getTemplatePreviewUrl(templateId: string): string {
   return `/api/templates/${templateId}/render`;
 }
 
+// Template detail types
+export interface EditableProperty {
+  type: string;
+  default?: string | number;
+  min?: number;
+  max?: number;
+  options?: string[];
+}
+
+export interface TemplateLayer {
+  id: string;
+  type: string;
+  content: string;
+  position: { x: number; y: number };
+  size?: { width: number; height: number };
+  style?: Record<string, string | number>;
+  visible: boolean;
+  editable?: Record<string, EditableProperty>;
+}
+
+export interface TemplateCanvas {
+  width: number;
+  height: number;
+  background: string;
+}
+
+export interface TemplateDetail {
+  id: string;
+  name: string;
+  category: string;
+  tags: string[];
+  canvas: TemplateCanvas;
+  layers: TemplateLayer[];
+}
+
+export async function getTemplate(templateId: string): Promise<TemplateDetail> {
+  const response = await api.get<TemplateDetail>(`/templates/${templateId}`);
+  return response.data;
+}
+
+export async function renderTemplate(
+  templateId: string,
+  format: 'png' | 'svg',
+  customizations: Record<string, Record<string, string | number>>,
+  scale: number = 1.0
+): Promise<Blob> {
+  const response = await api.post(
+    `/templates/${templateId}/render`,
+    { format, customizations, scale },
+    { responseType: 'blob' }
+  );
+  return response.data;
+}
+
 export default api;
