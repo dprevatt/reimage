@@ -59,3 +59,28 @@ def test_convert_webp_with_quality(test_image_path, tmp_path):
     assert result.exists()
     img = Image.open(result)
     assert img.format == "WEBP"
+
+
+@pytest.fixture
+def transparent_image_path():
+    return Path(__file__).parent.parent / "fixtures" / "test_transparent.png"
+
+
+def test_preserve_transparency_in_png(transparent_image_path, tmp_path):
+    """PNG to PNG preserves transparency."""
+    output = tmp_path / "output.png"
+
+    result = convert_image(transparent_image_path, output)
+
+    img = Image.open(result)
+    assert img.mode == "RGBA"
+
+
+def test_transparency_to_jpg_converts_to_rgb(transparent_image_path, tmp_path):
+    """RGBA to JPG converts to RGB (no transparency)."""
+    output = tmp_path / "output.jpg"
+
+    result = convert_image(transparent_image_path, output)
+
+    img = Image.open(result)
+    assert img.mode == "RGB"
