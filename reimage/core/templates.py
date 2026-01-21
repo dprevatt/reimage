@@ -227,3 +227,24 @@ class Template:
 
         # Return with XML declaration
         return '<?xml version="1.0" encoding="utf-8" ?>\n' + ET.tostring(root, encoding="unicode")
+
+    def render_png(self, scale: float = 1.0) -> bytes:
+        """Render the template to PNG bytes.
+
+        Args:
+            scale: Scale factor (1.0 = original size, 2.0 = 2x resolution)
+
+        Returns:
+            PNG image as bytes.
+        """
+        import cairosvg
+
+        svg_string = self.render_svg()
+        output_width = int(self.canvas.width * scale)
+        output_height = int(self.canvas.height * scale)
+
+        return cairosvg.svg2png(
+            bytestring=svg_string.encode('utf-8'),
+            output_width=output_width,
+            output_height=output_height,
+        )

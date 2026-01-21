@@ -121,3 +121,20 @@ def test_template_render_svg_customized():
     svg = customized.render_svg()
     assert "MyBrand" in svg
     assert "Company" not in svg
+
+
+def test_template_render_png():
+    """Test rendering template to PNG bytes."""
+    template = Template.load("minimal-icon-text")
+    png_bytes = template.render_png()
+    assert isinstance(png_bytes, bytes)
+    assert png_bytes[:8] == b'\x89PNG\r\n\x1a\n'  # PNG magic bytes
+
+
+def test_template_render_png_scaled():
+    """Test rendering PNG at different scale."""
+    template = Template.load("minimal-icon-text")
+    png_1x = template.render_png(scale=1.0)
+    png_2x = template.render_png(scale=2.0)
+    # 2x should be larger
+    assert len(png_2x) > len(png_1x)
