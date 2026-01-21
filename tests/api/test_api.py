@@ -114,3 +114,27 @@ def test_api_color_grayscale(tmp_path):
     result_rgb = result.convert("RGB")
     pixel = result_rgb.getpixel((50, 50))
     assert pixel[0] == pixel[1] == pixel[2]  # All channels equal in grayscale
+
+
+def test_api_color_hue(tmp_path):
+    """API shifts hue of image."""
+    # Create test image with red color
+    img = Image.new("RGB", (100, 100), "red")
+    img_bytes = io.BytesIO()
+    img.save(img_bytes, format="PNG")
+    img_bytes.seek(0)
+
+    response = client.post(
+        "/color/hue",
+        files={"file": ("test.png", img_bytes, "image/png")},
+        data={"degrees": 120},  # Shift red towards green
+    )
+
+    assert response.status_code == 200
+    assert response.headers["content-type"] == "image/png"
+
+    # Verify hue was shifted (red should become more green/cyan)
+    result = Image.open(io.BytesIO(response.content))
+    pixel = result.convert("RGB").getpixel((50, 50))
+    # After 120 degree shift, red should have shifted
+    assert pixel != (255, 0, 0)  # Not pure red anymore
