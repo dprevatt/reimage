@@ -2,12 +2,16 @@
 import typer
 
 from reimage import __version__
+from reimage.cli.commands import convert
 
 app = typer.Typer(
     name="reimage",
     help="Image processing tool for logo creation and refinement.",
     no_args_is_help=True,
 )
+
+# Register commands
+app.command()(convert.convert)
 
 
 def version_callback(value: bool):
