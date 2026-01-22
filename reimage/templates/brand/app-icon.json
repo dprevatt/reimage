@@ -1,0 +1,43 @@
+{
+  "id": "app-icon",
+  "name": "App Icon",
+  "category": "brand",
+  "tags": ["app", "icon", "mobile", "square"],
+  "canvas": {
+    "width": 512,
+    "height": 512,
+    "background": "#3B82F6"
+  },
+  "layers": [
+    {
+      "id": "background",
+      "type": "svg",
+      "content": "<svg viewBox=\"0 0 512 512\"><rect width=\"512\" height=\"512\" rx=\"64\" fill=\"#3B82F6\"/></svg>",
+      "position": { "x": 0, "y": 0 },
+      "size": { "width": 512, "height": 512 },
+      "visible": true,
+      "editable": {
+        "fill": { "type": "color", "default": "#3B82F6" }
+      }
+    },
+    {
+      "id": "icon-letter",
+      "type": "text",
+      "content": "A",
+      "position": { "x": 256, "y": 320 },
+      "style": {
+        "fontFamily": "Inter",
+        "fontSize": 256,
+        "fontWeight": 700,
+        "fill": "#ffffff",
+        "textAnchor": "middle"
+      },
+      "visible": true,
+      "editable": {
+        "content": { "type": "text" },
+        "fill": { "type": "color", "default": "#ffffff" },
+        "fontSize": { "type": "number", "min": 128, "max": 384 }
+      }
+    }
+  ]
+}

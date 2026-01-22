@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "id": "minimal-icon-text",
+      "category": "logos",
+      "file": "logos/minimal-icon-text.json"
+    },
+    {
+      "id": "monogram-circle",
+      "category": "logos",
+      "file": "logos/monogram-circle.json"
+    },
+    {
+      "id": "instagram-post",
+      "category": "social",
+      "file": "social/instagram-post.json"
+    },
+    {
+      "id": "app-icon",
+      "category": "brand",
+      "file": "brand/app-icon.json"
+    },
+    {
+      "id": "gradient-background",
+      "category": "abstract",
+      "file": "abstract/gradient-background.json"
+    }
+  ]
+}
