@@ -1,8 +1,10 @@
 import { useState, useEffect, useCallback } from 'react';
-import { Layout, Header, ProjectSidebar, ImageGrid, Editor } from './components';
+import { Layout, Header, ProjectSidebar, ImageGrid, Editor, TemplateLibrary, TemplateEditor } from './components';
 import { FileUpload } from './components/FileUpload';
 import * as api from './api/client';
 import type { ImageFile, ProcessingOperation } from './types';
+
+type ViewMode = 'projects' | 'templates';
 
 function App() {
   // Project state
@@ -15,6 +17,10 @@ function App() {
   const [selectedImages, setSelectedImages] = useState<string[]>([]);
   const [editingImage, setEditingImage] = useState<ImageFile | null>(null);
   const [processing, setProcessing] = useState(false);
+
+  // View mode state
+  const [viewMode, setViewMode] = useState<ViewMode>('projects');
+  const [selectedTemplateId, setSelectedTemplateId] = useState<string | null>(null);
 
   // Load projects on mount
   useEffect(() => {
@@ -122,7 +128,28 @@ function App() {
     }
   };
 
+  const handleViewModeChange = (mode: ViewMode) => {
+    setViewMode(mode);
+    if (mode === 'templates') {
+      setSelectedTemplateId(null);
+    }
+  };
+
   const renderContent = () => {
+    // Template views
+    if (viewMode === 'templates') {
+      if (selectedTemplateId) {
+        return (
+          <TemplateEditor
+            templateId={selectedTemplateId}
+            onBack={() => setSelectedTemplateId(null)}
+          />
+        );
+      }
+      return <TemplateLibrary onSelectTemplate={setSelectedTemplateId} />;
+    }
+
+    // Project views
     if (editingImage) {
       return (
         <Editor
@@ -192,13 +219,61 @@ function App() {
   return (
     <Layout
       sidebar={
-        <ProjectSidebar
-          projects={projects}
-          selectedProject={selectedProject}
-          onSelectProject={handleSelectProject}
-          onCreateProject={handleCreateProject}
-          loading={loadingProjects}
-        />
+        <div className="flex flex-col h-full">
+          {/* Navigation Tabs */}
+          <div className="flex border-b border-gray-200">
+            <button
+              onClick={() => handleViewModeChange('projects')}
+              className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
+                viewMode === 'projects'
+                  ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              <span className="flex items-center justify-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                </svg>
+                Projects
+              </span>
+            </button>
+            <button
+              onClick={() => handleViewModeChange('templates')}
+              className={`flex-1 px-4 py-3 text-sm font-medium transition-colors ${
+                viewMode === 'templates'
+                  ? 'text-blue-600 border-b-2 border-blue-600 bg-blue-50'
+                  : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              <span className="flex items-center justify-center gap-2">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z" />
+                </svg>
+                Templates
+              </span>
+            </button>
+          </div>
+
+          {/* Sidebar Content */}
+          <div className="flex-1 overflow-y-auto">
+            {viewMode === 'projects' && (
+              <ProjectSidebar
+                projects={projects}
+                selectedProject={selectedProject}
+                onSelectProject={handleSelectProject}
+                onCreateProject={handleCreateProject}
+                loading={loadingProjects}
+              />
+            )}
+            {viewMode === 'templates' && (
+              <div className="p-4">
+                <p className="text-sm text-gray-500">
+                  Browse and manage reusable processing templates.
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
       }
     >
       {renderContent()}

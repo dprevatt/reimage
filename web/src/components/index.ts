@@ -8,3 +8,4 @@ export { BatchOperations } from './BatchOperations';
 export { ColorPicker, PaletteManager } from './ColorPicker';
 export { HistoryTimeline } from './HistoryTimeline';
 export { ExportOptions } from './ExportOptions';
+export { TemplateLibrary, TemplateEditor } from './templates';
