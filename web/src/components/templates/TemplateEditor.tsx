@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import * as api from '../../api/client';
 import type { TemplateDetail } from '../../api/client';
 
@@ -18,11 +18,12 @@ export function TemplateEditor({ templateId, onBack, onExport }: TemplateEditorP
   const [rendering, setRendering] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Load template
+  // Load template and initial preview
   useEffect(() => {
     async function load() {
       try {
         setLoading(true);
+
         const tmpl = await api.getTemplate(templateId);
         setTemplate(tmpl);
 
@@ -32,7 +33,7 @@ export function TemplateEditor({ templateId, onBack, onExport }: TemplateEditorP
           if (layer.editable) {
             initial[layer.id] = {};
             for (const [key, prop] of Object.entries(layer.editable)) {
-              if (prop.default !== undefined) {
+              if (prop.default != null) {
                 initial[layer.id][key] = prop.default;
               }
             }
@@ -40,44 +41,58 @@ export function TemplateEditor({ templateId, onBack, onExport }: TemplateEditorP
         }
         setCustomizations(initial);
         setError(null);
+        setLoading(false);
+
+        // Load initial preview (separate try/catch so editor loads even if preview fails)
+        try {
+          const blob = await api.renderTemplate(templateId, 'svg', initial);
+          const url = URL.createObjectURL(blob);
+          setPreviewUrl(url);
+        } catch {
+          // Preview failure is non-critical, editor still usable
+        }
       } catch (err) {
-        setError('Failed to load template');
-        console.error(err);
-      } finally {
+        const message = err instanceof Error ? err.message : String(err);
+        setError(`Failed to load template: ${message}`);
         setLoading(false);
       }
     }
     load();
   }, [templateId]);
 
-  // Update preview when customizations change
-  const updatePreview = useCallback(async () => {
-    if (!template) return;
-    try {
-      setRendering(true);
-      const blob = await api.renderTemplate(templateId, 'svg', customizations);
-      const url = URL.createObjectURL(blob);
-      setPreviewUrl((prev) => {
-        if (prev) URL.revokeObjectURL(prev);
-        return url;
-      });
-    } catch (err) {
-      console.error('Preview failed:', err);
-    } finally {
-      setRendering(false);
-    }
-  }, [template, templateId, customizations]);
-
+  // Update preview when customizations change (after initial load)
   useEffect(() => {
-    updatePreview();
-  }, [updatePreview]);
+    if (!template || loading) return;
 
-  // Cleanup
+    let cancelled = false;
+    async function updatePreview() {
+      try {
+        setRendering(true);
+        const blob = await api.renderTemplate(templateId, 'svg', customizations);
+        if (!cancelled) {
+          const url = URL.createObjectURL(blob);
+          setPreviewUrl((prev) => {
+            if (prev) URL.revokeObjectURL(prev);
+            return url;
+          });
+        }
+      } catch {
+        // Preview update failed, keep previous preview
+      } finally {
+        if (!cancelled) setRendering(false);
+      }
+    }
+    updatePreview();
+
+    return () => { cancelled = true; };
+  }, [template, templateId, customizations, loading]);
+
+  // Cleanup on unmount
   useEffect(() => {
     return () => {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [previewUrl]);
+  }, []);
 
   const updateLayerProperty = (layerId: string, key: string, value: string | number) => {
     setCustomizations((prev) => ({

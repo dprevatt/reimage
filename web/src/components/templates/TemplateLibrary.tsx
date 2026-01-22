@@ -12,6 +12,7 @@ export function TemplateLibrary({ onSelectTemplate }: TemplateLibraryProps) {
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [previews, setPreviews] = useState<Record<string, string>>({});
 
   useEffect(() => {
     async function loadData() {
@@ -33,6 +34,33 @@ export function TemplateLibrary({ onSelectTemplate }: TemplateLibraryProps) {
     }
     loadData();
   }, [selectedCategory]);
+
+  // Load previews for all templates
+  useEffect(() => {
+    async function loadPreviews() {
+      const newPreviews: Record<string, string> = {};
+      for (const template of templates) {
+        try {
+          const blob = await api.renderTemplate(template.id, 'svg', {});
+          newPreviews[template.id] = URL.createObjectURL(blob);
+        } catch {
+          // Preview load failed, will show loading placeholder
+        }
+      }
+      setPreviews((prev) => {
+        // Revoke old URLs
+        Object.values(prev).forEach((url) => URL.revokeObjectURL(url));
+        return newPreviews;
+      });
+    }
+    if (templates.length > 0) {
+      loadPreviews();
+    }
+    return () => {
+      // Cleanup on unmount
+      Object.values(previews).forEach((url) => URL.revokeObjectURL(url));
+    };
+  }, [templates]);
 
   if (loading) {
     return (
@@ -90,8 +118,16 @@ export function TemplateLibrary({ onSelectTemplate }: TemplateLibraryProps) {
             className="group bg-white rounded-xl border border-gray-200 overflow-hidden hover:border-blue-500 hover:shadow-lg transition-all text-left"
           >
             {/* Preview */}
-            <div className="aspect-video bg-gray-100 flex items-center justify-center">
-              <span className="text-gray-400 text-sm">Preview</span>
+            <div className="aspect-video bg-gray-100 flex items-center justify-center overflow-hidden">
+              {previews[template.id] ? (
+                <img
+                  src={previews[template.id]}
+                  alt={template.name}
+                  className="w-full h-full object-contain"
+                />
+              ) : (
+                <span className="text-gray-400 text-sm">Loading...</span>
+              )}
             </div>
 
             {/* Info */}
